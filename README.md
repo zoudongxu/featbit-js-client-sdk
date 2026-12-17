@@ -2,7 +2,7 @@
 
 在 Web 应用中使用 [FeatBit](https://github.com/featbit/featbit) 做功能开关、灰度发布、A/B 测试和事件上报。本文适用于 `@featbit/js-client-sdk` 4.4.2。使用 1.x 或 2.x 时请参考[旧版说明](https://github.com/featbit/featbit-js-client-sdk/tree/v2)。
 
-以新版结账页为例，在后台创建布尔开关 `new-checkout`，给 50% 的用户返回 `true`。前端用这个值决定展示哪个页面，在支付成功时上报 `purchase`。同一套代码也能用来逐步放量，比例由后台调整。
+以新版结算页为例，在后台创建布尔开关 `new-checkout`，给 50% 的用户返回 `true`。前端用这个值决定展示哪个页面，在支付成功时上报 `purchase`。同一套代码也能用来逐步放量，比例由后台调整。
 
 ## 安装
 
@@ -70,7 +70,7 @@ export async function showCheckout() {
     console.warn("开关暂未就绪，先使用可用的本地值或默认值", error);
   }
   const enabled = client.boolVariation("new-checkout", false);
-  return enabled ? "新版结账页" : "旧版结账页";
+  return enabled ? "新版结算页" : "旧版结算页";
 }
 
 export function onPaymentSucceeded() {
@@ -82,17 +82,17 @@ export function onPaymentSucceeded() {
 
 ## 只统计功能使用次数
 
-例如统计录音启动次数，在录音真正启动成功时调用下列函数即可。只发业务事件时，无须先创建功能开关。
+例如统计加入购物车的次数，在商品成功加入购物车后调用下列函数。只上报业务事件时，无需先创建功能开关。
 
 ```javascript
-function onRecordingStarted() {
-  client.track("recording_started");
+function onAddedToCart() {
+  client.track("add_to_cart");
 }
 ```
 
-- **触发次数**按事件数统计。同一用户成功启动三次，业务代码应分别调用三次。但 SDK 会把同一发送批次内用户信息、事件名和数值都相同的记录合并，忽略时间戳差异。连续调用三次可能只发送一条。需要精确统计每次操作时，请与独立业务流水核对。
+- **触发次数**按事件数统计。同一用户成功添加三次商品，业务代码应分别调用三次。但 SDK 会把同一发送批次内用户信息、事件名和数值都相同的记录合并，忽略时间戳差异。连续调用三次可能只发送一条。需要精确统计每次操作时，请与独立业务流水核对。
 - **使用人数**按用户标识去重。三次事件使用相同标识时计作一人。按设备分流时，去重结果代表设备或安装，可能与自然人数不同。
-- **转化率**需要先定义分母。例如某组 100 人看过结账页，其中 12 人至少支付成功一次，该组按人数计算的转化率为 12%。实验还需要绑定开关和指标，并确认曝光先于转化且落在实验统计窗口内。
+- **转化率**需要先定义分母。例如某组 100 人看过结算页，其中 12 人至少支付成功一次，该组按人数计算的转化率为 12%。实验还需要绑定开关和指标，并确认曝光先于转化且落在实验统计窗口内。
 
 `track("purchase")` 默认携带数值 `1`。`track("purchase", 12.5)` 发送一条数值为 12.5 的事件。事件键必须和后台指标使用的键一致。若需要统计金额，请统一金额单位。
 
